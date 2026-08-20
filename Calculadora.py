@@ -199,7 +199,23 @@ else:
     dlt_cap = f"{principal_ves:,.2f} VES | ${principal_usd:,.2f}"
 
 
-tasa_anual = st.sidebar.number_input("Tasa de Interés Anual (%)", min_value=0.5, value=5.0, step=0.5)/100
+#Selector de Frecuencia de Capitalizacion
+frecuencia_label = st.sidebar.selectbox(
+    "Frecuencia de Capitalización", ["Anual", "Mensual", "Diaria"]
+)
+
+tasa_anual = (
+    st.sidebar.number_input(f"Tasa de Interés Anual (%)", min_value=0.5, value=5.0, step=0.5)/100
+    )
+
+#Mapeo de la frecuencia a numero de periodos por año (n)
+frecuencias = {
+    "Anual": 1,
+    "Mensual": 12,
+    "Diaria": 365
+}
+n_periodos = frecuencias[frecuencia_label]
+
 años = st.sidebar.number_input("Plazo en Años", min_value=1, max_value=100, value=5)
 
 #================================================================
@@ -209,7 +225,7 @@ años = st.sidebar.number_input("Plazo en Años", min_value=1, max_value=100, va
 data = []
 for yr in range(años+1):
     if moneda == "Dólares (USD)":
-        tot_main = principal_usd * ((1 + tasa_anual) ** yr)
+        tot_main = principal_usd * ((1 + (tasa_anual / n_periodos)) ** (n_periodos * yr))
         int_main = tot_main - principal_usd
         tot_ves = tot_main * tasa_usd
         tot_eur = tot_ves / tasa_eur
@@ -222,7 +238,7 @@ for yr in range(años+1):
         "Monto Final EUR": tot_eur
     })
     elif moneda == "Bolívares (VES)":
-        tot_main = principal_ves * ((1 + tasa_anual) ** yr)
+        tot_main = principal_ves * ((1 + (tasa_anual / n_periodos)) ** (n_periodos * yr))
         int_main = tot_main - principal_ves
         tot_usd = tot_main / tasa_usd
         tot_eur = tot_main / tasa_eur
@@ -235,7 +251,7 @@ for yr in range(años+1):
         "Monto Final EUR": tot_eur
     })
     else:
-        tot_main =principal_eur * ((1 + tasa_anual) ** yr)
+        tot_main =principal_eur * ((1 + (tasa_anual / n_periodos)) ** (n_periodos * yr))
         int_main = tot_main - principal_eur
         tot_ves = tot_main * tasa_eur
         tot_usd = tot_ves / tasa_usd
